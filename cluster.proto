@@ -1,0 +1,79 @@
+syntax="proto3";
+
+package cluster.v1;
+
+option go_package = "github.com/kauangod/grpc-comm;main";
+
+service Cluster {
+  rpc Status(StatusRequest) returns (StatusResponse);
+  rpc RequestVote(VoteRequest) returns (VoteResponse);
+  rpc Fetch(FetchRequest) returns (FetchResponse);
+  rpc Set(CommandRequest) returns (CommandResponse);
+  rpc Add(CommandRequest) returns (CommandResponse);
+  rpc Get(ReadRequest) returns (ReadResponse);
+}
+
+message StatusRequest {}
+
+message StatusResponse {
+  string id = 1;
+  string role = 2;
+  uint64 term = 3;
+  uint64 commit_index = 4;
+  string leader_id = 5;
+}
+
+message VoteRequest {
+  string candidate_id = 1;
+  uint64 term = 2;
+  uint64 last_index = 3;
+  uint64 last_term = 4;
+}
+
+message VoteResponse {
+  uint64 term = 1;
+  bool granted = 2;
+}
+
+message FetchRequest {
+  string follower_id = 1;
+  uint64 term = 2;
+  uint64 prev_index = 3;
+  uint64 prev_term = 4;
+}
+
+message FetchResponse {
+  uint64 term = 1; // Mandato de quem respondeu
+  string leader_id = 2;
+  bool match = 3;
+  repeated ReplicatedEntry entries = 4;
+  uint64 commit_index = 5;
+}
+
+message ReplicatedEntry {
+  uint64 index = 1;
+  uint64 term = 2; // Mandato de quem gerou a entrada (líder pode ter mudado nesse meio tempo)
+  string op = 3;
+  string key = 4;
+  int64 value = 5;
+}
+
+message CommandRequest {
+  string key = 1;
+  int64 value = 2;
+}
+
+message CommandResponse {
+  string leader_id = 1;
+  uint64 commit_index = 2;
+}
+
+message ReadRequest {
+  string key = 1;
+}
+
+message ReadResponse {
+  int64 value = 1;
+  bool found = 2;
+  uint64 commit_index = 3;
+}

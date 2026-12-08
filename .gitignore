@@ -1,0 +1,10 @@
+# Binário gerado por `go build -o grpc-comm .`
+/grpc-comm
+
+# Diretórios de dados dos nós (padrão de -data-dir)
+/data/
+
+# Ambiente Python de uma tentativa anterior, não usado pelo tutorial
+/.venv/
+
+*.md
